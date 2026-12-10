@@ -1,0 +1,323 @@
+[
+ {
+  "name": "terminal_start",
+  "description": "Open a fixed-size, always-visible native console. Headless mode was removed.\n\nvisible is a deprecated compatibility argument; only true is accepted.\nClosing the window terminates its terminal session.\n",
+  "inputSchema": {
+   "properties": {
+    "argv": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Argv"
+    },
+    "cwd": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Cwd"
+    },
+    "columns": {
+     "default": 100,
+     "title": "Columns",
+     "type": "integer"
+    },
+    "rows": {
+     "default": 30,
+     "title": "Rows",
+     "type": "integer"
+    },
+    "env": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Env"
+    },
+    "visible": {
+     "default": true,
+     "title": "Visible",
+     "type": "boolean"
+    }
+   },
+   "title": "terminal_startArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "terminal_read",
+  "description": "Read visible text, cursor, status, optional cell colors, and scrollback.\nReads do not consume output. Coordinates are zero-based.\nThe legacy raw ANSI stream and modes are not available in this version.\nOptional region=[x,y,width,height] crops text, lines, and cells.\n",
+  "inputSchema": {
+   "properties": {
+    "since": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Since"
+    },
+    "include_cells": {
+     "default": false,
+     "title": "Include Cells",
+     "type": "boolean"
+    },
+    "history": {
+     "default": 0,
+     "title": "History",
+     "type": "integer"
+    },
+    "region": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Region"
+    }
+   },
+   "title": "terminal_readArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "terminal_screenshot",
+  "description": "Capture the real native terminal window as PNG, plus JSON geometry metadata.\n\nDefault includes title bar and borders. region=[x,y,width,height] crops zero-based\nterminal cells using actual console font metrics, within the visible viewport.\nscale=1..4 enlarges captured pixels. Maximum 8192 pixels per side, 16 million\npixels and 16 MB PNG. Only this session's window is captured using PrintWindow;\nno desktop capture or synthetic fallback. A minimized window is restored.\ncursor is deprecated: only true is accepted; native cursor appearance is captured.\n",
+  "inputSchema": {
+   "properties": {
+    "region": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Region"
+    },
+    "scale": {
+     "default": 1,
+     "title": "Scale",
+     "type": "integer"
+    },
+    "cursor": {
+     "default": true,
+     "title": "Cursor",
+     "type": "boolean"
+    }
+   },
+   "title": "terminal_screenshotArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "terminal_input",
+  "description": "Send exactly one of text, named keys, or Windows key records.\nExamples of named keys: ['ctrl+c'] and ['shift+right','enter'].\nText does not implicitly press Enter. Windows key records use integer fields\n{vk,scan,char,down,state,repeat}; char is a UTF-16 unit.\n",
+  "inputSchema": {
+   "properties": {
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Text"
+    },
+    "keys": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Keys"
+    },
+    "paste": {
+     "default": false,
+     "title": "Paste",
+     "type": "boolean"
+    },
+    "events": {
+     "anyOf": [
+      {
+       "items": {
+        "additionalProperties": {
+         "type": "integer"
+        },
+        "type": "object"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Events"
+    }
+   },
+   "title": "terminal_inputArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "terminal_mouse",
+  "description": "Send a Windows console mouse record at one-based x,y.\nActions are press, release, move, or wheel. Buttons are left, middle, right, none, up, or down.\nThe target application decides whether to accept the event.\n",
+  "inputSchema": {
+   "properties": {
+    "x": {
+     "title": "X",
+     "type": "integer"
+    },
+    "y": {
+     "title": "Y",
+     "type": "integer"
+    },
+    "action": {
+     "default": "press",
+     "title": "Action",
+     "type": "string"
+    },
+    "button": {
+     "default": "left",
+     "title": "Button",
+     "type": "string"
+    },
+    "modifiers": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Modifiers"
+    }
+   },
+   "required": [
+    "x",
+    "y"
+   ],
+   "title": "terminal_mouseArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "terminal_wait",
+  "description": "Wait for screen text, a newer revision, output quiet, and/or process exit (all supplied\nconditions must hold). Bounded to 60 seconds. Returns matched/timed_out and snapshot.\n",
+  "inputSchema": {
+   "properties": {
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Text"
+    },
+    "timeout_ms": {
+     "default": 5000,
+     "title": "Timeout Ms",
+     "type": "integer"
+    },
+    "since_revision": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Since Revision"
+    },
+    "idle_ms": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Idle Ms"
+    },
+    "exited": {
+     "default": false,
+     "title": "Exited",
+     "type": "boolean"
+    }
+   },
+   "title": "terminal_waitArguments",
+   "type": "object"
+  }
+ },
+ {
+  "name": "terminal_close",
+  "description": "Close the terminal and terminate its running process tree. Idempotent.",
+  "inputSchema": {
+   "properties": {},
+   "title": "terminal_closeArguments",
+   "type": "object"
+  }
+ }
+]
