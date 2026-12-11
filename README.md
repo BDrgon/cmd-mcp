@@ -8,10 +8,12 @@ An MCP server for a real, visible Windows terminal. For when the agent needs to 
 
 ## What it does
 
-- Starts a Windows console program and keeps its window visible.
-- Sends text, keys, and mouse events; reads screen text and scrollback.
-- Captures the actual terminal window as a PNG.
-- Closes the process tree when the session ends.
+An agent can:
+
+- Start a Windows console program in a visible window.
+- Send text, keys, and mouse events.
+- Read the terminal buffer and scrollback. Vision-capable agents can also view a screenshot of the window.
+- Close the terminal and its process tree.
 
 The server uses standard input and output for MCP. It supports one terminal
 session at a time. Windows x64 and .NET 10 are required.
@@ -43,8 +45,6 @@ the permissions of the user who starts it. **Only connect trusted clients.**
 
 The tools are `terminal_start`, `terminal_input`, `terminal_read`,
 `terminal_wait`, `terminal_mouse`, `terminal_screenshot`, and `terminal_close`.
-The server reads the native console buffer; legacy raw ANSI output and mode
-reporting are not available.
 
 ## Optional HTTP bridge
 
