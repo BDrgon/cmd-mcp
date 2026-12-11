@@ -78,7 +78,7 @@ internal sealed class Session
         try
         {
             LaunchWindow(environment, directory);
-            AttachAndSize();
+            AttachAndSize(executable);
             RunTarget(executable, argv, directory);
         }
         catch
@@ -156,7 +156,7 @@ internal sealed class Session
 
     private StreamReader? _pipeReaderSource;
 
-    private void AttachAndSize()
+    private void AttachAndSize(string executable)
     {
         FreeConsole();
         if (!AttachConsole(_keeperPid))
@@ -173,7 +173,7 @@ internal sealed class Session
                 throw new ToolError("An interactive, visible native console window is required");
             Thread.Sleep(25);
         }
-        SetConsoleTitleW("Windows Terminal MCP");
+        SetConsoleTitleW($"cmd-mcp - {Path.GetFileName(executable)}");
         _conin = CreateFileW("CONIN$", GenericRead | GenericWrite, FileShareRead | FileShareWrite, IntPtr.Zero, OpenExisting, 0, IntPtr.Zero);
         if (_conin == new IntPtr(-1)) throw new ToolError($"Could not open the console input (error {Marshal.GetLastWin32Error()})");
         // Quick Edit pauses the console when the user clicks it. Keep keyboard input active.

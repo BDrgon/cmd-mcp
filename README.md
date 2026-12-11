@@ -10,7 +10,8 @@ An MCP server for a real, visible Windows terminal. For when the agent needs to 
 
 An agent can:
 
-- Start a Windows console program in a visible window.
+- Start `cmd.exe` in a visible window by default, or launch a console program
+  directly, such as PowerShell, Git Bash, or a TUI.
 - Send text, keys, and mouse events.
 - Read the terminal buffer and scrollback. Vision-capable agents can also view a screenshot of the window.
 - Close the terminal and its process tree.

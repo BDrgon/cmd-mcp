@@ -18,6 +18,10 @@ k.CloseHandle.argtypes = [wintypes.HANDLE]
 k.FreeConsole()
 if not k.AttachConsole(int(sys.argv[1])):
     raise ctypes.WinError(ctypes.get_last_error())
+title = ctypes.create_unicode_buffer(512)
+if not k.GetConsoleTitleW(title, len(title)):
+    raise ctypes.WinError(ctypes.get_last_error())
+assert title.value == 'cmd-mcp - test-shell.exe', title.value
 h = k.CreateFileW("CONIN$", 0x80000000, 3, None, 3, 0, None)
 if h == wintypes.HANDLE(-1).value:
     raise ctypes.WinError(ctypes.get_last_error())
