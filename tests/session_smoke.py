@@ -7,6 +7,28 @@ import subprocess
 import sys
 import tempfile
 
+MODE_CHECK = r'''
+import ctypes, sys
+from ctypes import wintypes
+k = ctypes.WinDLL("kernel32", use_last_error=True)
+k.CreateFileW.restype = wintypes.HANDLE
+k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+k.GetConsoleMode.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+k.CloseHandle.argtypes = [wintypes.HANDLE]
+k.FreeConsole()
+if not k.AttachConsole(int(sys.argv[1])):
+    raise ctypes.WinError(ctypes.get_last_error())
+h = k.CreateFileW("CONIN$", 0x80000000, 3, None, 3, 0, None)
+if h == wintypes.HANDLE(-1).value:
+    raise ctypes.WinError(ctypes.get_last_error())
+mode = wintypes.DWORD()
+if not k.GetConsoleMode(h, ctypes.byref(mode)):
+    raise ctypes.WinError(ctypes.get_last_error())
+assert mode.value & 0x80 and not mode.value & 0x40, hex(mode.value)
+k.CloseHandle(h)
+k.FreeConsole()
+'''
+
 secret = "test-secret-" + "x" * 32
 env = os.environ.copy()
 env["CMD_MCP_HTTP_TOKEN"] = secret
@@ -32,6 +54,7 @@ try:
                 "argv": ["test-shell.exe", "/d", "/c", "echo TOKEN_CHECK=%CMD_MCP_HTTP_TOKEN%"],
                 "cwd": directory,
             })
+            subprocess.run([sys.executable, "-c", MODE_CHECK, str(proc.pid)], check=True)
             result = call(index * 3 + 2, "terminal_wait", {"text": "TOKEN_CHECK=", "timeout_ms": 5000})
             content = json.dumps(result)
             assert "TOKEN_CHECK=" in content and secret not in content, content

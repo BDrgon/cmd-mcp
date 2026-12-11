@@ -176,6 +176,11 @@ internal sealed class Session
         SetConsoleTitleW("Windows Terminal MCP");
         _conin = CreateFileW("CONIN$", GenericRead | GenericWrite, FileShareRead | FileShareWrite, IntPtr.Zero, OpenExisting, 0, IntPtr.Zero);
         if (_conin == new IntPtr(-1)) throw new ToolError($"Could not open the console input (error {Marshal.GetLastWin32Error()})");
+        // Quick Edit pauses the console when the user clicks it. Keep keyboard input active.
+        const uint enableQuickEdit = 0x0040, enableExtendedFlags = 0x0080;
+        if (!GetConsoleMode(_conin, out uint inputMode) ||
+            !SetConsoleMode(_conin, (inputMode | enableExtendedFlags) & ~enableQuickEdit))
+            throw new ToolError($"Could not set the console input mode (error {Marshal.GetLastWin32Error()})");
 
         IntPtr output = ConsoleScreen.OpenOutput();
         try
