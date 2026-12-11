@@ -4,7 +4,7 @@ An MCP server for a real, visible Windows terminal. For when the agent needs to 
 
 ![Codex and two terminal windows](assets/terminal-demo.png)
 
-*Codex drives 2 command lines, including the pi harness tui, using cmd-mcp*
+*Codex drives two command lines in visible windows for the user to inspect*
 
 ## What it does
 
