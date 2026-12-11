@@ -1,10 +1,10 @@
 # cmd-mcp
 
-An MCP server for a real, visible Windows terminal. Give an MCP client the
-ability to start a console program, send input, read its screen, and capture
-the window.
+An MCP server for a real, visible Windows terminal. For when the agent needs to drive a tui.
 
-![A terminal window captured by cmd-mcp](assets/terminal-demo.png)
+![Codex and two terminal windows](assets/terminal-demo.png)
+
+*Codex drives 2 command lines, including the pi harness tui, using cmd-mcp*
 
 ## What it does
 
