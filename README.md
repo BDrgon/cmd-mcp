@@ -63,5 +63,3 @@ are within the trust boundary.
 ## License
 
 [MIT](LICENSE).
-
-<meta name="google-site-verification" content="DhVVqG0OsT2QoD68tnhPwlRj5vEItSJOJqeCzuJSCg0" />
