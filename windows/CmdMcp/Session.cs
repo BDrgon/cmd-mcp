@@ -12,7 +12,7 @@ namespace CmdMcp;
 /// </summary>
 internal sealed class Session
 {
-    private const int Scrollback = 2000;
+    private const int Scrollback = 10000;
     private readonly object _gate = new();
     private ConsoleCtrlHandler? _ctrlHandler; // Keep the handler alive for the life of the process.
 
@@ -189,10 +189,10 @@ internal sealed class Session
                 SetConsoleMode(output, outMode | 0x0001 | 0x0004); // ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING
             if (GetConsoleScreenBufferInfo(output, out var info)) _defaultAttributes = info.Attributes;
             // Shrink the window before the buffer, then grow the window. Otherwise Windows limits its size.
-            // Start the buffer at the window height. Refresh() grows it as output arrives.
+            // Reserve scrollback before output starts so bursts cannot overrun it.
             var smallest = new SmallRect();
             SetConsoleWindowInfo(output, true, ref smallest);
-            bool bufferOk = SetConsoleScreenBufferSize(output, new Coord((short)_columns, (short)_rows));
+            bool bufferOk = SetConsoleScreenBufferSize(output, new Coord((short)_columns, (short)(_rows + Scrollback)));
             var rect = new SmallRect { Left = 0, Top = 0, Right = (short)(_columns - 1), Bottom = (short)(_rows - 1) };
             bool windowOk = SetConsoleWindowInfo(output, true, ref rect);
             if (!(bufferOk && windowOk))
@@ -265,20 +265,6 @@ internal sealed class Session
         lock (_gate) { if (_closed || _closing) return _screen; }
         screen = ConsoleScreen.Read(_defaultAttributes);
         if (screen is null) return _screen;
-        int cursorRow = screen.Window.Top + screen.CursorY;
-        if (screen.BufferSize.Y < _rows + Scrollback && cursorRow >= screen.BufferSize.Y - 1)
-        {
-            short nextHeight = (short)Math.Min(_rows + Scrollback, cursorRow + 2);
-            if (nextHeight > screen.BufferSize.Y)
-            {
-                IntPtr output = ConsoleScreen.OpenOutput();
-                if (output != IntPtr.Zero && output != new IntPtr(-1))
-                {
-                    try { SetConsoleScreenBufferSize(output, new Coord((short)screen.Columns, nextHeight)); }
-                    finally { CloseHandle(output); }
-                }
-            }
-        }
         lock (_gate)
         {
             if (_closed || _closing) return _screen;
@@ -320,7 +306,7 @@ internal sealed class Session
         lock (_gate)
         {
             if (since is not null && since != 0) throw new ToolError("since must be 0..0");
-            if (history is < 0 or > 2000) throw new ToolError("history must be 0..2000");
+            if (history is < 0 or > Scrollback) throw new ToolError($"history must be 0..{Scrollback}");
             if (screen is null) throw new ToolError("The visible terminal window is not available");
             int x = 0, y = 0, width = screen.Columns, height = screen.Rows;
             if (region is not null)
